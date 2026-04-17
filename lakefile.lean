@@ -1,8 +1,8 @@
 import Lake
 open Lake DSL
 
--- Use v4.21.0 - this is what lean4game currently supports
-def stableLeanVersion : String := s!"v{Lean.versionString}"
+-- Using this assumes that each dependency has a tag of the form `v4.X.0`.
+def leanVersion : String := s!"v{Lean.versionString}"
 
 /--
 Use the GameServer from a `lean4game` folder lying next to the game on your local computer.
@@ -23,8 +23,8 @@ Deactivate local version with `lake update -R`.
 def RemoteGameServer : Dependency := {
   name := `GameServer
   scope := "hhu-adam"
-  src? := DependencySrc.git "https://github.com/leanprover-community/lean4game.git" "chore/bump-v4.26.0" "server"
-  version? := none
+  src? := DependencySrc.git "https://github.com/leanprover-community/lean4game.git" leanVersion "server"
+  version? := s!"git#{leanVersion}"
   opts := ∅
 }
 
@@ -38,8 +38,7 @@ open Lean in
   modifyEnv (fun env => Lake.packageDepAttr.ext.addEntry env gameServerName)
   : Elab.Command.CommandElabM Unit)
 
--- Use latest stable mathlib
-require mathlib from git "https://github.com/leanprover-community/mathlib4" @ "v4.26.0"
+require "leanprover-community" / mathlib @ git leanVersion
 
 package Game where
   /- Used in all cases. -/
